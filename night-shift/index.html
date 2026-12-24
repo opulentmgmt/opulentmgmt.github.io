@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#060607">
 <title>Opulent Night Shift</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="claude:search" content="Opulent Night Shift, a browser training game for people who answer fan messages on a creator's subscription page. An eight-hour shift runs in ten minutes: answer a busy phone inbox, pick from four replies, price locked content, then read a report on money made and missed. Five levels and 60 made-up fans, with Opulent branding in black and gold over a rainy night city. A chat simulator and sales training game.">
 <style>
 :root {
   --ink: #060607;
@@ -95,10 +94,10 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .team { background: rgba(38, 34, 25, 0.82); border-radius: 20px; padding: 11px 15px; margin-bottom: 8px; font-size: 14.5px; }
 p.team { display: flex; justify-content: space-between; align-items: center; gap: 12px; } p.team button { color: var(--gold-hi); font-weight: 600; padding: 6px 0 6px 12px; }
 p.team.plain { background: none; padding: 0 6px 6px; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
-.team label { font-weight: 700; } form.team div { display: flex; gap: 8px; margin: 7px 0; }
-.team input { flex: 1; min-width: 0; font: 16px var(--body); color: var(--text); background: #000; border: 1px solid var(--line); border-radius: 13px; padding: 9px 12px; }
+form.team { padding: 22px 20px 20px; margin-top: 8px; } form.team h2 { font: 700 34px/1 var(--display); color: var(--gold-hi); margin-bottom: 18px; } form.team label { font-weight: 700; }
+.team input { display: block; width: 100%; margin: 7px 0 10px; font: 17px var(--body); color: var(--text); background: #000; border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; }
 .team input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
-form.team button { background: var(--gold); color: #171003; font-weight: 700; border-radius: 13px; padding: 9px 16px; }
+form.team button { display: block; width: 100%; text-align: center; background: linear-gradient(170deg, #f0ca66, #d3a136); color: #191204; font-weight: 700; font-size: 16px; border-radius: 17px; padding: 13px; margin-bottom: 14px; }
 .team small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; } .team small.nudge { color: var(--gold-hi); }
 #sent { margin-top: 12px; font-size: 14px; color: var(--muted); } #sent.sent { color: var(--gold-hi); } #sent.failed, #sent.oldlink { color: var(--bad); }
 #sent button { color: var(--gold-hi); font-weight: 600; text-decoration: underline; }
@@ -291,7 +290,7 @@ input[type="range"] { width: 100%; accent-color: var(--gold); height: 30px; }
   .msign { display: block; text-align: center; font: 800 46px/0.9 var(--display); text-transform: uppercase; color: var(--gold-hi); text-shadow: 0 0 24px rgba(216, 168, 56, 0.5); margin: 22px 0 6px; }
   .msign .brand { justify-content: center; margin-bottom: 14px; text-shadow: none; text-transform: none; }
   .bigtime { display: none; }
-  #team { margin-top: 18px; }
+  .team { margin-top: 18px; }
   .levels { margin-top: 8px; }
   .rgrid { grid-template-columns: minmax(0, 1fr); }
   .rgrid .side { position: static; }
@@ -8257,8 +8256,8 @@ NS.discordBox = { salt: 'Y7tpU3mZxLBBk64vRBNCJA==', rounds: 200000, data: 'pMAv3
       username: 'Opulent Night Shift',
       allowed_mentions: { parse: [] },
       embeds: [{
-        title: `${name}: ${r.rank}, ${Math.max(0, Math.round(r.share * 100))}%`,
-        description: `Finished level ${level.id}, ${level.name}`,
+        title: `${name} finished ${level.name}`,
+        description: `**${r.rank}, ${Math.max(0, Math.round(r.share * 100))}%** on level ${level.id}`,
         color: 0xd8a838, fields, timestamp: when,
       }],
     };
@@ -8316,18 +8315,17 @@ NS.discordBox = { salt: 'Y7tpU3mZxLBBk64vRBNCJA==', rounds: 200000, data: 'pMAv3
   const linkOK = () => { const c = NS.discord.codeFrom(location.hash); if (c) store.set({ ...store.get(), team: c }); teamCode = c || store.get().team || ''; };
   const saveName = (v) => { playing = NS.discord.cleanName(v); store.set({ ...store.get(), name: playing }); };
 
-  function teamHTML(asking) {
-    if (!teamCode) return '<p class="team plain">Part of the Opulent team? Open the team link so your results get sent.</p>';
-    if (playing && !asking) return `<p class="team"><span>Playing as <b>${esc(playing)}</b></span><button type="button" data-act="rename">Change</button></p>`;
-    return `<form class="team" id="nameForm"><label for="nameBox">Your name</label><div><input id="nameBox" maxlength="24" autocomplete="nickname" placeholder="So we know whose score it is" value="${esc(playing)}"><button type="submit">Save</button></div>
+  // On the team link, the name comes before anything else. The levels don't show until it's saved.
+  function nameHTML() {
+    return `<form class="team" id="nameForm"><h2>Who's clocking on?</h2><label for="nameBox">Your name</label>
+      <input id="nameBox" maxlength="24" autocomplete="nickname" value="${esc(playing)}"><button type="submit">Continue</button>
       <small id="nameHelp">Your name and result go to the Opulent Discord each time you finish a shift.</small></form>`;
   }
-  function drawTeam(asking) { const t = $('team'); if (t) t.innerHTML = teamHTML(asking); }
-  function askName() {
-    drawTeam(true);
-    $('nameHelp').textContent = 'Add your name first, then clock on.'; $('nameHelp').className = 'nudge';
-    $('lockscreen').scrollTop = 0; $('nameBox').focus();
+  function teamHTML() {
+    if (!teamCode) return '<p class="team plain">Part of the Opulent team? Open the team link so your results get sent.</p>';
+    return `<p class="team"><span>Playing as <b>${esc(playing)}</b></span><button type="button" data-act="rename">Change</button></p>`;
   }
+  function askName() { showStart(true); $('nameBox').focus(); $('nameBox').select(); }
 
   function sentHTML(state) {
     if (state === 'sent') return 'Sent to Discord';
@@ -8376,7 +8374,7 @@ NS.discordBox = { salt: 'Y7tpU3mZxLBBk64vRBNCJA==', rounds: 200000, data: 'pMAv3
   /* ---------- start screen ---------- */
   const brandHTML = '<div class="brand"><svg viewBox="180 200 1682 1262" aria-hidden="true"><use href="#i-opulent"/></svg><b>Opulent</b></div>';
 
-  function showStart() {
+  function showStart(asking) {
     document.body.dataset.screen = 'start';
     $('report').hidden = true;
     ['inbox', 'chat', 'banner', 'sheet', 'pausecard'].forEach((id) => { $(id).hidden = true; });
@@ -8388,14 +8386,14 @@ NS.discordBox = { salt: 'Y7tpU3mZxLBBk64vRBNCJA==', rounds: 200000, data: 'pMAv3
     $('lockscreen').innerHTML = `
       <div class="msign">${brandHTML}<span>Night Shift</span></div>
       <div class="bigtime"><small>Two minutes to go</small><strong>21:58</strong></div>
-      <div id="team">${teamHTML()}</div>
+      ${teamCode && (asking === true || !playing) ? nameHTML() : `${teamHTML()}
       <div class="levels">${NS.levels.map((l) => {
         const ready = l.fans.length && l.fans.every((id) => NS.fans[id]);
         const score = best[l.id];
         if (!ready) return `<div class="level shut"><span class="num">${l.id}</span><b>${esc(l.name)}</b><small>Not open yet</small></div>`;
         return `<button type="button" class="level" data-level="${l.id}"><span class="num">${l.id}</span><b>${esc(l.name)}</b><small>${score ? `Best: ${score.rank}, ${money(score.made)}` : esc(l.blurb)}</small><span class="go">Clock on</span></button>`;
       }).join('')}</div>
-      <div class="rules howto">${rulesHTML}</div>`;
+      <div class="rules howto">${rulesHTML}</div>`}`;
   }
 
   /* ---------- running a shift ---------- */
@@ -8410,7 +8408,7 @@ NS.discordBox = { salt: 'Y7tpU3mZxLBBk64vRBNCJA==', rounds: 200000, data: 'pMAv3
   }
 
   function startShift(id) {
-    if (teamCode && !playing) { if (document.body.dataset.screen !== 'start') showStart(); askName(); return; }
+    if (teamCode && !playing) { askName(); return; }
     level = NS.levels.find((l) => l.id === Number(id));
     const seed = Date.now() % 1e9;
     shift = E.createShift(lineUp(level, seed).map((f) => NS.fans[f]), { seed, drainScale: level.drainScale, pace: level.pace });
@@ -8851,7 +8849,7 @@ NS.discordBox = { salt: 'Y7tpU3mZxLBBk64vRBNCJA==', rounds: 200000, data: 'pMAv3
     quit: () => { shift = null; paused = false; NS.sound.hush(true); showStart(); },
     home: () => { shift = null; showStart(); },
     copy: (b) => copyCard(b),
-    rename: () => { drawTeam(true); $('nameBox').focus(); $('nameBox').select(); },
+    rename: () => askName(),
     resend: () => sendResults(),
     sendlock: () => { if (!picked) return; lastPrice = price; const item = picked; closeSheet(); if (shift.offer(open, item, price)) { NS.sound.send(); handleEvents(); drawnFor = ''; drawChat(); } },
   };
@@ -8883,7 +8881,8 @@ NS.discordBox = { salt: 'Y7tpU3mZxLBBk64vRBNCJA==', rounds: 200000, data: 'pMAv3
   document.addEventListener('submit', (e) => {
     if (e.target.id !== 'nameForm') return;
     e.preventDefault();
-    if (NS.discord.cleanName($('nameBox').value)) { saveName($('nameBox').value); drawTeam(); } else askName();
+    if (NS.discord.cleanName($('nameBox').value)) { saveName($('nameBox').value); showStart(); return; }
+    $('nameHelp').textContent = 'Type your name to carry on.'; $('nameHelp').className = 'nudge'; $('nameBox').focus();
   });
   window.addEventListener('hashchange', () => { linkOK(); if (document.body.dataset.screen === 'start') showStart(); sendResults(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && shift && !shift.over) setPaused(true); });
